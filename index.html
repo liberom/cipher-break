@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cipher Break — Substitution Puzzle | Hashcode</title>
+<meta name="description" content="Crack the code! Decode encrypted phrases letter by letter. Free online cipher puzzle game by Hashcode. 3 hints, 3 strikes, can you solve it?">
+<meta property="og:title" content="Cipher Break — Substitution Puzzle">
+<meta property="og:description" content="Free online cipher puzzle. Decode encrypted phrases, letter by letter. How fast can you crack the code?">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔐</text></svg>">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0f0f1a;
+    --surface: #1a1a2e;
+    --border: #2a2a4a;
+    --accent: #00d4ff;
+    --accent-glow: rgba(0, 212, 255, 0.3);
+    --danger: #ff4757;
+    --success: #2ed573;
+    --warning: #ffa502;
+    --text: #e8e8f0;
+    --text-dim: #8888aa;
+  }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .game-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    width: 100%;
+    max-width: 520px;
+  }
+
+  h1 {
+    font-size: 1.6rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    text-shadow: 0 0 20px var(--accent-glow);
+  }
+
+  .stats-bar {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+    width: 100%;
+  }
+
+  .stat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 16px;
+    text-align: center;
+    min-width: 85px;
+    flex: 1;
+  }
+
+  .stat-label {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--text-dim);
+    margin-bottom: 4px;
+  }
+
+  .stat-value {
+    font-size: 1.3rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stat-value.good { color: var(--success); }
+  .stat-value.warn { color: var(--warning); }
+  .stat-value.bad { color: var(--danger); }
+
+  .cipher-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 18px;
+    width: 100%;
+    text-align: center;
+  }
+
+  .cipher-label {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 8px;
+  }
+
+  .encrypted {
+    font-family: 'Courier New', 'Fira Code', monospace;
+    font-size: 1.05rem;
+    letter-spacing: 3px;
+    color: var(--accent);
+    word-break: break-all;
+    line-height: 1.6;
+  }
+
+  .decoded {
+    font-family: 'Courier New', 'Fira Code', monospace;
+    font-size: 1.05rem;
+    letter-spacing: 3px;
+    word-break: break-all;
+    line-height: 1.6;
+    margin-top: 6px;
+  }
+
+  .decoded .known { color: var(--success); }
+  .decoded .unknown { color: #444; }
+
+  .mapping-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    width: 100%;
+    margin-top: 4px;
+    justify-content: center;
+  }
+
+  .map-cell {
+    font-family: 'Courier New', monospace;
+    font-size: 0.72rem;
+    padding: 4px 2px;
+    text-align: center;
+    border-radius: 4px;
+  }
+
+  .map-cell.solved { color: var(--success); background: #2ed57315; }
+  .map-cell.unsolved { color: #555; }
+
+  .input-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .char-input {
+    width: 48px;
+    height: 48px;
+    text-align: center;
+    font-size: 1.2rem;
+    font-weight: 700;
+    font-family: 'Courier New', monospace;
+    background: var(--bg);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    text-transform: uppercase;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .char-input:focus { border-color: var(--accent); }
+
+  .equals {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--text-dim);
+  }
+
+  .message {
+    font-size: 0.95rem;
+    font-weight: 600;
+    min-height: 1.5em;
+    text-align: center;
+    color: var(--text-dim);
+  }
+
+  .message.go { color: var(--accent); }
+  .message.hit { color: var(--success); }
+  .message.miss { color: var(--danger); }
+
+  .btn {
+    background: var(--accent);
+    color: #000;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 30px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    transition: box-shadow 0.2s, transform 0.1s;
+    font-family: inherit;
+  }
+
+  .btn:hover { box-shadow: 0 0 24px var(--accent-glow); }
+  .btn:active { transform: scale(0.97); }
+  .btn.secondary {
+    background: var(--surface);
+    color: var(--warning);
+    border: 1px solid var(--warning);
+  }
+  .btn.secondary:hover { box-shadow: 0 0 16px rgba(255,165,2,0.3); }
+
+  .round-indicator {
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  @media (max-width: 420px) {
+    h1 { font-size: 1.3rem; }
+    .encrypted, .decoded { font-size: 0.85rem; letter-spacing: 2px; }
+    .mapping-grid { gap: 2px 4px; }
+    .map-cell { font-size: 0.65rem; }
+    .char-input { width: 40px; height: 40px; font-size: 1rem; }
+    .cipher-box { padding: 14px 10px; }
+  }
+
+  .btn:focus-visible, .char-input:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+</style>
+</head>
+<body>
+
+<div class="game-container">
+  <h1>Cipher Break</h1>
+
+  <div class="stats-bar">
+    <div class="stat">
+      <div class="stat-label">Score</div>
+      <div class="stat-value" id="score">0</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Hints</div>
+      <div class="stat-value" id="hints">3</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Mistakes</div>
+      <div class="stat-value" id="mistakes">0/3</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Best</div>
+      <div class="stat-value" id="best">--</div>
+    </div>
+  </div>
+
+  <div class="round-indicator" id="highScoreDisplay" style="color:var(--accent);"></div>
+
+  <div class="cipher-box">
+    <div class="cipher-label" style="color:var(--accent);">Encrypted</div>
+    <div class="encrypted" id="encrypted"></div>
+    <div class="cipher-label" style="color:var(--success);margin-top:12px;">Your Decoding</div>
+    <div class="decoded" id="decoded"></div>
+  </div>
+
+  <div class="mapping-grid" id="mappingGrid"></div>
+
+  <div class="input-row">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+      <span style="font-size:0.65rem;color:var(--accent);text-transform:uppercase;letter-spacing:1px;">Encrypted</span>
+      <input class="char-input" id="fromLetter" maxlength="1" placeholder="X" autocomplete="off" autocorrect="off" spellcheck="false">
+    </div>
+    <span class="equals">=</span>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+      <span style="font-size:0.65rem;color:var(--success);text-transform:uppercase;letter-spacing:1px;">Decrypted</span>
+      <input class="char-input" id="toLetter" maxlength="1" placeholder="A" autocomplete="off" autocorrect="off" spellcheck="false">
+    </div>
+    <button class="btn" id="guessBtn">Guess</button>
+  </div>
+
+  <div class="input-row">
+    <button class="btn secondary" id="hintBtn">💡 Hint (3)</button>
+  </div>
+
+  <div class="message" id="message">Solve the cipher! Map each letter.</div>
+
+  <button class="btn" id="startBtn" aria-label="Start game" style="display:none;">Start Game</button>
+  <button class="btn" id="shareBtn" aria-label="Share score" style="display:none;background:var(--surface);color:var(--accent);border:1px solid var(--accent);">Copy Score</button>
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  const PHRASES = [
+    'THE ONLY WAY TO DO GREAT WORK IS TO LOVE WHAT YOU DO',
+    'IN THE MIDDLE OF DIFFICULTY LIES OPPORTUNITY',
+    'SIMPLICITY IS THE ULTIMATE SOPHISTICATION',
+    'WHAT WE THINK WE BECOME',
+    'THE JOURNEY OF A THOUSAND MILES BEGINS WITH A SINGLE STEP',
+    'ALL OUR DREAMS CAN COME TRUE IF WE HAVE THE COURAGE TO PURSUE THEM',
+    'LIFE IS WHAT HAPPENS WHEN YOU ARE BUSY MAKING OTHER PLANS',
+    'THE BEST TIME TO PLANT A TREE WAS TWENTY YEARS AGO THE SECOND BEST TIME IS NOW',
+    'EVERY MOMENT IS A FRESH BEGINNING',
+    'BE THE CHANGE THAT YOU WISH TO SEE IN THE WORLD',
+  ];
+
+  const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
+  // --- DOM ---
+  const encryptedEl = document.getElementById('encrypted');
+  const decodedEl = document.getElementById('decoded');
+  const mappingGrid = document.getElementById('mappingGrid');
+  const fromInput = document.getElementById('fromLetter');
+  const toInput = document.getElementById('toLetter');
+  const guessBtn = document.getElementById('guessBtn');
+  const hintBtn = document.getElementById('hintBtn');
+  const startBtn = document.getElementById('startBtn');
+  const shareBtn = document.getElementById('shareBtn');
+  const messageEl = document.getElementById('message');
+  const scoreEl = document.getElementById('score');
+  const hintsEl = document.getElementById('hints');
+  const mistakesEl = document.getElementById('mistakes');
+  const bestEl = document.getElementById('best');
+  const hsDisplay = document.getElementById('highScoreDisplay');
+
+  // --- State ---
+  let phrase = '';
+  let cipherMap = {};       // plaintext letter → cipher letter
+  let playerMap = {};       // cipher letter → plaintext letter (player's guesses)
+  let score = 0;
+  let hints = 3;
+  let mistakes = 0;
+  let phraseIndex = 0;
+  let isPlaying = false;
+  // --- localStorage ---
+  function loadBest() {
+    try { return parseInt(localStorage.getItem('cbBest') || '0'); } catch(e) { return 0; }
+  }
+  function saveBest(v) {
+    try { localStorage.setItem('cbBest', v); } catch(e) {}
+  }
+  function showBest() {
+    const b = loadBest();
+    bestEl.textContent = b > 0 ? b : '--';
+    hsDisplay.textContent = b > 0 ? 'Personal Best: ' + b + ' pts' : '';
+  }
+  showBest();
+
+  // --- Shuffle ---
+  function shuffle(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function buildCipher() {
+    const shuffled = shuffle(ALPHABET.split(''));
+    const map = {};
+    for (let i = 0; i < 26; i++) {
+      map[ALPHABET[i]] = shuffled[i];
+    }
+    return map;
+  }
+
+  // --- Get unique letters in phrase ---
+  function getUniqueLetters(phrase) {
+    const set = new Set();
+    for (const ch of phrase) {
+      if (ALPHABET.includes(ch)) set.add(ch);
+    }
+    return Array.from(set).sort();
+  }
+
+  // --- Render ---
+  function render() {
+    // Encrypted
+    let enc = '';
+    for (const ch of phrase) {
+      if (ALPHABET.includes(ch)) {
+        enc += cipherMap[ch];
+      } else {
+        enc += ch;
+      }
+    }
+    encryptedEl.textContent = enc;
+
+    // Decoded
+    decodedEl.innerHTML = '';
+    for (const ch of phrase) {
+      const span = document.createElement('span');
+      if (ALPHABET.includes(ch)) {
+        const cipherCh = cipherMap[ch];
+        if (playerMap[cipherCh]) {
+          span.textContent = playerMap[cipherCh];
+          span.className = 'known';
+        } else {
+          span.textContent = '_';
+          span.className = 'unknown';
+        }
+      } else {
+        span.textContent = ch;
+        span.className = 'known';
+      }
+      decodedEl.appendChild(span);
+    }
+
+    // Mapping grid — only show cipher letters used in this phrase
+    // Unsolved show cipher=?, solved show cipher=plain
+    mappingGrid.innerHTML = '';
+    const phraseLetters = getUniqueLetters(phrase);
+    for (const plain of phraseLetters) {
+      const cell = document.createElement('div');
+      cell.className = 'map-cell';
+      const cipherCh = cipherMap[plain];
+      const isSolved = !!playerMap[cipherCh];
+      cell.textContent = cipherCh + '=' + (isSolved ? plain : '?');
+      if (isSolved) {
+        cell.className = 'map-cell solved';
+      } else {
+        cell.className = 'map-cell unsolved';
+        cell.style.color = '#666';
+      }
+      mappingGrid.appendChild(cell);
+    }
+  }
+
+  // --- Check win ---
+  function checkWin() {
+    const unique = getUniqueLetters(phrase);
+    let allSolved = true;
+    for (const plain of unique) {
+      if (!playerMap[cipherMap[plain]]) { allSolved = false; break; }
+    }
+    if (allSolved) {
+      // Bonus points
+      score += hints * 50;
+      score += (3 - mistakes) * 100;
+      scoreEl.textContent = score;
+
+      messageEl.textContent = 'Solved! +' + (hints * 50) + ' bonus. Next phrase...';
+      messageEl.className = 'message hit';
+      phraseIndex++;
+
+      if (phraseIndex >= PHRASES.length) {
+        // All phrases done!
+        endGame();
+      } else {
+        setTimeout(loadNextPhrase, 1500);
+      }
+    }
+  }
+
+  // --- Guess ---
+  function makeGuess() {
+    if (!isPlaying) return;
+
+    let cipherLet = fromInput.value.toUpperCase().trim();   // encrypted
+    let plainLet  = toInput.value.toUpperCase().trim();      // decrypted
+
+    if (cipherLet.length !== 1 || plainLet.length !== 1 || !ALPHABET.includes(cipherLet) || !ALPHABET.includes(plainLet)) {
+      messageEl.textContent = 'Enter two letters: encrypted = decrypted';
+      messageEl.className = 'message miss';
+      return;
+    }
+
+    // Verify: does plainLet encrypt to cipherLet?
+    if (cipherMap[plainLet] !== cipherLet) {
+      mistakes++;
+      mistakesEl.textContent = mistakes + '/3';
+      mistakesEl.className = 'stat-value' + (mistakes >= 2 ? ' bad' : mistakes >= 1 ? ' warn' : '');
+      messageEl.textContent = 'Wrong! ' + mistakes + '/3 strikes.';
+      messageEl.className = 'message miss';
+      if (mistakes >= 3) { endGame(); fromInput.value = ''; toInput.value = ''; return; }
+      fromInput.value = ''; toInput.value = '';
+      fromInput.focus();
+      return;
+    }
+
+    if (playerMap[cipherLet]) {
+      messageEl.textContent = 'Already solved! ' + cipherLet + ' = ' + playerMap[cipherLet];
+      messageEl.className = 'message';
+    } else {
+      playerMap[cipherLet] = plainLet;
+      score += 10;
+      scoreEl.textContent = score;
+      messageEl.textContent = 'Correct! ' + cipherLet + ' = ' + plainLet + '  (+10)';
+      messageEl.className = 'message hit';
+      render();
+      checkWin();
+    }
+
+    fromInput.value = ''; toInput.value = '';
+    fromInput.focus();
+  }
+
+  // --- Hint ---
+  function useHint() {
+    if (!isPlaying) return;
+    if (hints <= 0) {
+      messageEl.textContent = 'No hints remaining!';
+      messageEl.className = 'message miss';
+      return;
+    }
+
+    const unique = getUniqueLetters(phrase);
+    const unsolved = unique.filter(p => !playerMap[cipherMap[p]]);
+    if (unsolved.length === 0) return;
+
+    const pick = unsolved[Math.floor(Math.random() * unsolved.length)];
+    const cipher = cipherMap[pick];
+    playerMap[cipher] = pick;
+    hints--;
+    hintsEl.textContent = hints;
+    hintBtn.textContent = '💡 Hint (' + hints + ')';
+
+    if (hints <= 0) {
+      hintsEl.className = 'stat-value bad';
+      hintBtn.disabled = true;
+      hintBtn.style.opacity = '0.4';
+    }
+
+    messageEl.textContent = 'Hint: ' + cipher + ' = ' + pick + '  (-5 pts)';
+    messageEl.className = 'message go';
+    score = Math.max(0, score - 5);
+    scoreEl.textContent = score;
+
+    render();
+    checkWin();
+  }
+
+  // --- Game flow ---
+  function loadNextPhrase() {
+    phrase = PHRASES[phraseIndex];
+    cipherMap = buildCipher();
+    playerMap = {};
+    hints = 3;
+    mistakes = 0;
+    isPlaying = true;
+
+    hintsEl.textContent = '3';
+    hintsEl.className = 'stat-value';
+    mistakesEl.textContent = '0/3';
+    mistakesEl.className = 'stat-value';
+    hintBtn.textContent = '💡 Hint (3)';
+    hintBtn.disabled = false;
+    hintBtn.style.opacity = '1';
+    shareBtn.style.display = 'none';
+    startBtn.style.display = 'none';
+    guessBtn.style.display = '';
+    hintBtn.style.display = '';
+    fromInput.style.display = '';
+    toInput.style.display = '';
+    document.querySelector('.equals').style.display = '';
+
+    render();
+    messageEl.textContent = 'Phrase ' + (phraseIndex + 1) + ' of ' + PHRASES.length + '. Solve the cipher!';
+    messageEl.className = 'message';
+    fromInput.value = '';
+    toInput.value = '';
+    fromInput.focus();
+  }
+
+  function startGame() {
+    phraseIndex = 0;
+    score = 0;
+    scoreEl.textContent = '0';
+    loadNextPhrase();
+  }
+
+  function endGame() {
+    isPlaying = false;
+    guessBtn.style.display = 'none';
+    hintBtn.style.display = 'none';
+    fromInput.style.display = 'none';
+    toInput.style.display = 'none';
+    document.querySelector('.equals').style.display = 'none';
+
+    const best = loadBest();
+    let newRecord = false;
+    if (score > best) {
+      saveBest(score);
+      newRecord = true;
+      bestEl.textContent = score;
+      bestEl.className = 'stat-value good';
+    }
+    showBest();
+
+    const phrasesDone = phraseIndex + (checkAllSolved() ? 1 : 0);
+    messageEl.textContent = 'Game Over! ' + score + ' pts — ' + phrasesDone + ' phrase' + (phrasesDone > 1 ? 's' : '') + ' solved' + (newRecord ? ' ⭐ NEW RECORD!' : '');
+    messageEl.className = 'message go';
+    shareBtn.style.display = '';
+    startBtn.style.display = '';
+    startBtn.textContent = 'Play Again';
+  }
+
+  function checkAllSolved() {
+    const unique = getUniqueLetters(phrase);
+    return unique.every(p => playerMap[cipherMap[p]]);
+  }
+
+  // --- Events ---
+  guessBtn.addEventListener('click', makeGuess);
+  hintBtn.addEventListener('click', useHint);
+
+  fromInput.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') { e.preventDefault(); toInput.focus(); }
+    // Only allow letters
+    if (e.key.length === 1 && !/[a-zA-Z]/.test(e.key) && e.key !== 'Backspace' && e.key !== 'Tab') {
+      e.preventDefault();
+    }
+  });
+
+  toInput.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') { e.preventDefault(); makeGuess(); }
+    if (e.key.length === 1 && !/[a-zA-Z]/.test(e.key) && e.key !== 'Backspace' && e.key !== 'Tab') {
+      e.preventDefault();
+    }
+  });
+
+  // Keyboard shortcut for hint
+  document.addEventListener('keydown', function(e) {
+    if (e.ctrlKey && e.key === 'h') {
+      e.preventDefault();
+      useHint();
+    }
+    if (e.key === 'Enter' && document.activeElement !== fromInput && document.activeElement !== toInput && !isPlaying) {
+      e.preventDefault();
+      startGame();
+    }
+  });
+
+  startBtn.addEventListener('click', startGame);
+
+  // Share
+  shareBtn.addEventListener('click', () => {
+    const text = '🔐 I scored ' + score + ' pts on Cipher Break! Can you crack the code faster?';
+    navigator.clipboard.writeText(text).then(() => {
+      shareBtn.textContent = 'Copied!';
+      setTimeout(() => { shareBtn.textContent = 'Copy Score'; }, 1500);
+    }).catch(() => { shareBtn.textContent = 'Copy failed'; });
+  });
+
+  // Start initially
+  startGame();
+})();
+</script>
+
+<div style="text-align:center;padding:24px 1rem 0;color:var(--text-dim);font-size:.72rem;max-width:520px;width:100%;margin:20px auto 0;">
+  <p>Cipher Break — A <strong style="color:var(--accent);">Hashcode</strong> game. Free, no ads, no data collection.</p>
+</div>
+
+<div style="max-width:520px;margin:12px auto 32px;text-align:center;padding:0 1rem;width:100%;">
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1rem 1.4rem;">
+    <h3 style="font-size:.85rem;font-weight:700;margin-bottom:.2rem;color:var(--text);">More games coming — get notified</h3>
+    <p style="color:var(--text-dim);font-size:.72rem;margin-bottom:.7rem;">New Hashcode tools and games. No spam.</p>
+    <form id="email-form" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;">
+      <input type="email" name="email" data-fs-field placeholder="you@example.com" required
+        style="flex:1;min-width:160px;padding:.45rem .6rem;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:.82rem;outline:none;" />
+      <button type="submit" data-fs-submit-btn style="background:var(--accent);color:#000;border:none;padding:.45rem 1rem;border-radius:8px;font-weight:600;font-size:.82rem;cursor:pointer;">Subscribe</button>
+    </form>
+    <div data-fs-success style="color:var(--success);font-size:.75rem;margin-top:.4rem;"></div>
+    <div data-fs-error style="color:var(--danger);font-size:.75rem;margin-top:.4rem;"></div>
+    <span data-fs-error="email" style="display:block;color:var(--danger);font-size:.7rem;margin-top:3px;"></span>
+  </div>
+</div>
+
+<script>
+  window.formspree = window.formspree || function () { (formspree.q = formspree.q || []).push(arguments); };
+  formspree('initForm', { formElement: '#email-form', formId: 'xnjwwlzw' });
+</script>
+<script src="https://unpkg.com/@formspree/ajax@1" defer></script>
+</body>
+</html>
